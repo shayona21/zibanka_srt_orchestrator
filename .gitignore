@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+hot-folder-transcription-c5a0d168400d.json
+processed_ids.json

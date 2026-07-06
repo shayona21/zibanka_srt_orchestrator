@@ -1,0 +1,15 @@
+{
+  "google_drive": {
+    "input_gfolder_id": "1_vHmFs1HyhixM1LvDGNTloYcJtHiAdjO",
+    "output_gfolder_id": "1Vu-WicgoWxFFfN7_DVtXIy-yHWBrSi9Z",
+    "processed_gfolder_id": "1H92wnBBUkz31Yu8k0gvLG1EuKD8x_u0W"
+  },
+  "transcription_app": {
+    "transcription_url": "http://35.225.88.95:5001",
+    "input_language": "Hindi",
+    "batch_size": 50
+  },
+  "orchestrator": {
+    "processed_ids_file": "processed_ids.json"
+  }
+}
