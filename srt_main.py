@@ -27,21 +27,30 @@ ORCHESTRATOR_CONFIG = CONFIG["orchestrator"]
 APP_BASE_URL = TRANSCRIPTION_CONFIG["transcription_url"].rstrip("/") + "/"
 
 
+def processed_ids_path():
+    configured_path = os.path.expanduser(ORCHESTRATOR_CONFIG["processed_ids_file"])
+    path = Path(configured_path)
+    return path if path.is_absolute() else Path(__file__).resolve().parent / path
+
+
 def load_processed_ids():
-    processed_ids_file = ORCHESTRATOR_CONFIG["processed_ids_file"]
-    if os.path.exists(processed_ids_file):
-        with open(processed_ids_file, "r", encoding="utf-8") as file_handle:
+    tracking_file = processed_ids_path()
+    if tracking_file.exists():
+        with tracking_file.open("r", encoding="utf-8") as file_handle:
             return json.load(file_handle)
     return []
 
 
 def save_processed_ids(id_list):
-    with open(ORCHESTRATOR_CONFIG["processed_ids_file"], "w", encoding="utf-8") as file_handle:
+    tracking_file = processed_ids_path()
+    tracking_file.parent.mkdir(parents=True, exist_ok=True)
+    with tracking_file.open("w", encoding="utf-8") as file_handle:
         json.dump(id_list, file_handle)
 
 
 def build_output_file_name(input_file_name):
-    return Path(input_file_name).name
+    input_path = Path(input_file_name)
+    return f"{input_path.stem}_output.srt"
 
 
 def call_transcription_app(file_path, input_language, batch_size, output_file_name):
@@ -52,6 +61,9 @@ def call_transcription_app(file_path, input_language, batch_size, output_file_na
     - POST /process
     - multipart file field: srt_file_1
     - form fields: input_language, batch_size, output_file_name_1
+
+    The output name is sent for compatibility with the currently deployed app;
+    newer app versions also derive the same standardized name automatically.
     """
 
     form_data = {
