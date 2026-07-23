@@ -53,6 +53,43 @@ def build_output_file_name(input_file_name):
     return f"{input_path.stem}_output.srt"
 
 
+def get_input_language_from_filename(srt_file_name, default_language=None):
+    """
+    Read the input language from the final underscore-delimited part of an SRT
+    filename, before its .srt extension.
+
+    Examples:
+        episode1_Hindi.srt -> Hindi
+        clip_Telugu.srt -> Telugu
+
+    If the filename does not follow the convention, use the configured default.
+    """
+    fallback_language = (
+        default_language
+        if default_language is not None
+        else TRANSCRIPTION_CONFIG["input_language"]
+    )
+
+    try:
+        input_path = Path(srt_file_name)
+        if input_path.suffix.lower() != ".srt":
+            raise ValueError("expected an .srt file")
+
+        name_prefix, separator, language = input_path.stem.rpartition("_")
+        language = language.strip()
+
+        if not separator or not name_prefix.strip() or not language:
+            raise ValueError("expected '<file_name>_<language>.srt'")
+
+        return language
+    except (TypeError, ValueError, OSError) as exc:
+        print(
+            f"Could not determine input language from {srt_file_name!r}: "
+            f"{exc}. Using default: {fallback_language}"
+        )
+        return fallback_language
+
+
 def call_transcription_app(file_path, input_language, batch_size, output_file_name):
     """
     Submit one SRT file to the SRT processing app.
@@ -208,6 +245,7 @@ def run_orchestrator():
             continue
 
         output_file_name = build_output_file_name(file_name)
+        input_language = get_input_language_from_filename(file_name)
 
         with tempfile.TemporaryDirectory() as temp_dir:
             local_file_path = Path(temp_dir) / file_name
@@ -215,7 +253,7 @@ def run_orchestrator():
 
             job_id = call_transcription_app(
                 file_path=local_file_path,
-                input_language=TRANSCRIPTION_CONFIG["input_language"],
+                input_language=input_language,
                 batch_size=TRANSCRIPTION_CONFIG["batch_size"],
                 output_file_name=output_file_name,
             )
