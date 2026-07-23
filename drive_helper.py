@@ -21,7 +21,7 @@ def get_drive_service():
     """
 
     scopes = ["https://www.googleapis.com/auth/drive"]
-    cloud_run_key_path = "/secrets/drive-service-account-key"
+    cloud_run_key_path = "/secrets/drive_automation_secret_key"
     local_key_file = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         "hot-folder-transcription-c5a0d168400d.json",
